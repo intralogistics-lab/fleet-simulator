@@ -1,0 +1,13 @@
+{
+  "name": "fleet-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "브라우저에서 도는 가상 로봇과 관제 화면",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "mqtt": "^5.10.0"
+  }
+}
