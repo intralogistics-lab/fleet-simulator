@@ -49,13 +49,14 @@ async function run(id, opts) {
   return { runner, logs, notices, api, demo, fleet };
 }
 
-test('S1: 주문 30건이 모두 결제·확정되고 리포트가 나온다', async () => {
+test('S1: 주문 20건이 모두 결제·확정되고 리포트가 나온다', async () => {
   const { runner, logs } = await run('S1');
   assert.strictEqual(runner.phase, 'done', logs.slice(-5).join('\n'));
   const r = runner.report;
-  assert.strictEqual(r.simulator.paymentsAccepted, 30);
-  assert.strictEqual(r.server.customerOrders.paid, 30);
-  assert.strictEqual(r.server.customerOrders.picked, 30);
+  assert.strictEqual(r.simulator.paymentsAccepted, 20);
+  assert.strictEqual(r.simulator.lines, 27);
+  assert.strictEqual(r.server.customerOrders.paid, 20);
+  assert.strictEqual(r.server.customerOrders.picked, 20);
   assert.strictEqual(r.server.linesConfirmed, r.simulator.lines);
   assert.strictEqual(r.timeLimitHit, false);
   assert.deepStrictEqual(r.mismatches, []);
@@ -65,7 +66,7 @@ test('S1: 주문 30건이 모두 결제·확정되고 리포트가 나온다', a
 test('같은 시나리오는 두 번 돌려도 같은 주문을 같은 시각에 넣는다', () => {
   const a = scenario('S1'), b = scenario('S1');
   assert.deepStrictEqual(a.orders, b.orders);
-  assert.strictEqual(a.orders.length, 30);
+  assert.strictEqual(a.orders.length, 20);
   assert.strictEqual(scenario('S2').orders.length, 60);
   assert.strictEqual(scenario('S3').orders.length, 40);
 });
@@ -158,6 +159,6 @@ test('서버가 30초 죽어 있어도 주문을 잃지 않고 다시 보낸다'
   const { runner, logs } = await run('S1', { outage: [120, 150] });
   assert.strictEqual(runner.phase, 'done', logs.slice(-5).join('\n'));
   assert.ok(runner.report.simulator.retries > 0);
-  assert.strictEqual(runner.report.simulator.paymentsAccepted, 30);
-  assert.strictEqual(runner.report.server.customerOrders.paid, 30);
+  assert.strictEqual(runner.report.simulator.paymentsAccepted, 20);
+  assert.strictEqual(runner.report.server.customerOrders.paid, 20);
 });

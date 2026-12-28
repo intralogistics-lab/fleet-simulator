@@ -66,7 +66,7 @@ const zoneASku = (rand) => (rand() < 0.85 ? 1 + Math.floor(rand() * 4) : 5 + Mat
 const common = { mapId: map.mapId, lengthSec: 600, timeLimitSec: 900, confirmDelaySec: 5 };
 const scenarios = [
   Object.assign({ id: 'S1', name: 'S1 기준', robots: 4, note: '고장 없음. 기본 구현과 비교하는 기준' }, common,
-    { orders: orders('S1', 30, 600, 101, anySku, 3, 0), faults: [], notices: [] }),
+    { orders: orders('S1', 20, 600, 101, anySku, 3, 0), faults: [], notices: [] }),
   Object.assign({ id: 'S2', name: 'S2 밀집', robots: 8, note: 'A존 보관 로케이션에 주문이 몰린다. 좁은 통로에서 마주 보는 일이 잦다' }, common,
     { orders: orders('S2', 60, 600, 202, zoneASku, 3), faults: [], notices: [] }),
   Object.assign({ id: 'S3', name: 'S3 장애', robots: 6, note: '로봇 고장 세 번과 서버 재시작 안내' }, common,

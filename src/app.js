@@ -393,12 +393,13 @@
   function updateStation(e, s) { setText(e.count, '도착 ' + (s.ready || []).length + ' · 오는 중 ' + (s.incoming || 0)); }
 
   /* ---------- 작업자 패널 ---------- */
-  function confirmPick(item, scanId) {
+  /* wrong: 일부러 틀린 값을 넣어 보낸다 { loadUnitId } 또는 { qty } */
+  function confirmPick(item, scanId, wrong) {
     readSettings();
     scanId = scanId || 'scan-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     S.lastScan[item.pickTaskId] = scanId;
-    return act('POST', '/api/pick-tasks/' + encodeURIComponent(item.pickTaskId) + '/confirm',
-      { loadUnitId: item.loadUnitId, sku: item.sku, qty: item.qty, scanId: scanId, operatorId: settings.operatorId }, 'workerMsg');
+    var body = { loadUnitId: item.loadUnitId, sku: item.sku, qty: item.qty, scanId: scanId, operatorId: settings.operatorId };
+    return act('POST', '/api/pick-tasks/' + encodeURIComponent(item.pickTaskId) + '/confirm', Object.assign(body, wrong || {}), 'workerMsg');
   }
   function createWorkerStation(s) {
     var e = { count: el('span'), list: el('div') };
@@ -417,7 +418,9 @@
           el('button', { text: '같은 스캔 두 번', title: '같은 scanId 로 두 번 보냅니다', onclick: function () {
             var id = 'scan-' + Date.now().toString(36) + '-twice';
             confirmPick(w.item, id).then(function () { confirmPick(w.item, id); });
-          } })])]);
+          } }),
+          el('button', { text: '틀린 상자', title: '다른 상자 ID 로 확정을 보냅니다(서버는 400 으로 거절해야 합니다)', onclick: function () { confirmPick(w.item, null, { loadUnitId: 'TOTE-9999' }); } }),
+          el('button', { text: '틀린 수량', title: '수량을 하나 더해 확정을 보냅니다(서버는 400 으로 거절해야 합니다)', onclick: function () { confirmPick(w.item, null, { qty: w.item.qty + 1 }); } })])]);
       return w;
     }, function (w, t) { w.item = t; setText(w.what, t.sku + ' × ' + t.qty); }, '도착한 상자가 없습니다');
   }

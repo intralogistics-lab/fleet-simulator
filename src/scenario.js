@@ -173,8 +173,8 @@
         o.busy = true; self.count.ordersSent++;
         self.api.request('POST', '/api/orders', { orderNo: o.orderNo, lines: o.lines }).then(function (r) {
           o.busy = false;
-          // 다시 보낸 주문을 서버가 이미 받았다면 409 로 답할 수 있다. 받은 것으로 본다
-          if ((r.status >= 200 && r.status < 300) || (r.status === 409 && o.resent)) { self.count.ordersAccepted++; o.step = 'pay'; }
+          // 다시 보낸 주문을 서버가 이미 받았다면 "이미 있는 주문 번호"라고 거절할 수 있다(409 등). 받은 것으로 보고 결제로 넘어간다
+          if ((r.status >= 200 && r.status < 300) || (o.resent && r.status >= 400 && r.status < 500)) { self.count.ordersAccepted++; o.step = 'pay'; }
           else if (retryable(r.status)) { o.resent = true; o.retryAt = self.t + RETRY_SEC * self.speed; self.retryLog('POST /api/orders', r); }
           else { o.step = 'rejected'; self.count.ordersRejected++; self.log('주문 ' + o.orderNo + ' 거절 → ' + r.status + self.detail(r)); }
         });
