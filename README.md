@@ -131,3 +131,5 @@ npm run build    # simulator.html 다시 만들기
 | `src/app.js` | 탭, 설정, 서버 연결 |
 | `src/demo-server.js` | 데모용 서버 |
 | `map/warehouse-map-v1.json` | 지도 사본. 원본은 warehouse-map 레포 |
+
+브로커 연결에는 [MQTT.js](https://github.com/mqttjs/MQTT.js)(MIT 라이선스)를 씁니다. `simulator.html` 안에 함께 묶여 있고, 라이선스 전문은 `THIRD-PARTY-LICENSES.md`에 있습니다.
