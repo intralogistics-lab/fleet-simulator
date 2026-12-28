@@ -100,6 +100,14 @@
 - 둘 이상의 로봇이 10초 넘게 함께 `blocked`이면 위쪽에 "교착 의심"이 뜹니다. 표시만 합니다.
 - 작업자 패널의 "같은 스캔 두 번"은 같은 `scanId`로 확정을 두 번 보냅니다.
 
+### 2D와 3D
+
+관제 화면 지도 왼쪽 위의 **2D / 3D** 버튼으로 바꿉니다. 기본은 2D입니다.
+
+- 3D는 같은 `FleetState`를 창고 모습으로 그립니다. 조작(정지, 알람 확인, 오더 취소)은 오른쪽 목록에서 그대로 합니다.
+- 3D는 그래픽 카드를 많이 씁니다. 느리면 2D로 돌아가세요. 3D를 끄면 그리기도 멈춥니다.
+- `FleetState`에는 재고와 허가 여부가 없어서, 선반의 상자는 장식이고 남은 길은 예고 구간(띠)으로만 그립니다.
+
 ## 안 될 때
 
 1. 위쪽 표시가 "브로커 0/3"이면 브로커의 9001 포트와 계정을 확인합니다.
@@ -127,9 +135,11 @@ npm run build    # simulator.html 다시 만들기
 | --- | --- |
 | `src/robot.js` | 로봇 한 대의 규칙. 화면과 MQTT 없이 돕니다 |
 | `src/fleet.js` | 로봇 N대와 브로커 연결, 고장 주입 |
-| `src/mapview.js` | 지도와 로봇 그리기 |
+| `src/mapview.js` | 2D 지도와 로봇 그리기 |
+| `src/view3d/` | 3D 관제 화면(three.js). 지도와 상태를 메시지로 받아 그리는 별도 문서 |
+| `src/view3d-host.js` | 3D 화면을 관제 탭에 띄우고 `FleetState`를 넘겨 주는 쪽 |
 | `src/app.js` | 탭, 설정, 서버 연결 |
 | `src/demo-server.js` | 데모용 서버 |
 | `map/warehouse-map-v1.json` | 지도 사본. 원본은 warehouse-map 레포 |
 
-브로커 연결에는 [MQTT.js](https://github.com/mqttjs/MQTT.js)(MIT 라이선스)를 씁니다. `simulator.html` 안에 함께 묶여 있고, 라이선스 전문은 `THIRD-PARTY-LICENSES.md`에 있습니다.
+브로커 연결에는 [MQTT.js](https://github.com/mqttjs/MQTT.js), 3D 화면에는 [three.js](https://github.com/mrdoob/three.js)를 씁니다(둘 다 MIT 라이선스). `simulator.html` 안에 함께 묶여 있고, 라이선스 전문은 `THIRD-PARTY-LICENSES.md`에 있습니다.

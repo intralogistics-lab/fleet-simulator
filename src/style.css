@@ -63,3 +63,9 @@ main { flex: 1; min-height: 0; position: relative; }
 .tote { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 8px; background: #10161d; }
 .tote .id { font-weight: 600; } .tote .what { font-size: 13px; margin: 2px 0 8px; } .tote .btns { display: flex; gap: 6px; }
 @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .side { width: 300px; } }
+
+/* 2D / 3D 전환 */
+.viewswitch { position: absolute; top: 10px; left: 10px; display: flex; border: 1px solid #334155; border-radius: 6px; overflow: hidden; z-index: 3; }
+.viewswitch button { background: #0f172a; color: #94a3b8; border: 0; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.viewswitch button.on { background: #2563eb; color: #fff; }
+.stage iframe.view3d { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e9ecef; z-index: 2; }

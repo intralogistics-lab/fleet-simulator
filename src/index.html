@@ -66,7 +66,7 @@
   </section>
 
   <section class="tab" id="tab-control">
-    <div class="stage"><canvas id="controlMap"></canvas><div class="legend" id="controlLegend"></div></div>
+    <div class="stage" id="controlStage"><canvas id="controlMap"></canvas><div class="legend" id="controlLegend"></div><div class="viewswitch" id="viewSwitch"><button data-view="2d" class="on">2D</button><button data-view="3d">3D</button></div></div>
     <aside class="side">
       <div class="panel">
         <h3>플릿 <span id="fleetAge" class="muted"></span></h3>
@@ -95,6 +95,7 @@
 </script>
 <script>
 window.WAREHOUSE_MAP = /*__MAP__*/;
+window.__VIEW3D__ = /*__VIEW3D__*/;
 /*__JS__*/
 </script>
 </body>

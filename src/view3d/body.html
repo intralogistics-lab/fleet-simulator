@@ -1,0 +1,76 @@
+<body>
+<div id="sim">
+  <canvas id="gl" aria-label="물류 창고에서 로봇이 토트와 팔레트를 나르는 3D 관제 화면"></canvas>
+
+  <div class="hud top">
+    <div class="title">
+      <h1>로봇 관제 화면</h1><p class="conn" id="conn">데모 · 내장 엔진</p>
+      <ul class="legend">
+        <li style="--c: var(--blue)"><i></i>이동</li>
+        <li style="--c: var(--amber)"><i></i>허가 대기</li>
+        <li style="--c: var(--teal)"><i></i>적재·하역</li>
+        <li style="--c: var(--violet)"><i></i>충전</li>
+        <li style="--c: var(--red)"><i></i>오류</li>
+        <li style="--c: var(--pink)"><i></i>결과 미확정</li>
+      </ul>
+    </div>
+    <dl class="kpi" aria-label="운영 지표">
+      <div><dt>시간당 처리 (LPH)</dt><dd><span id="k-lph">0</span><small>라인</small></dd></div>
+      <div><dt>로봇 가동률</dt><dd><span id="k-util">0</span><small>%</small></dd></div>
+      <div><dt>평균 대기 시간</dt><dd><span id="k-wait">0.0</span><small>초</small></dd></div>
+      <div><dt>교착 횟수</dt><dd><span id="k-dead">0</span><small>회</small></dd></div>
+      <div class="sub"><dt>보조 지표</dt><dd id="k-sub">-</dd></div>
+    </dl>
+  </div>
+
+  <div class="hud side">
+    <section class="panel robot" id="p-robot">
+      <header><h2 id="r-id">-</h2><span class="chip" id="r-chip">-</span></header>
+      <dl>
+        <dt>상태</dt><dd id="r-state">-</dd>
+        <dt>배터리</dt><dd><span class="bar" id="r-bar"><b></b></span><span id="r-batt">-</span></dd>
+        <dt>운반 오더</dt><dd id="r-order">-</dd>
+        <dt>적재 단위</dt><dd id="r-load">-</dd>
+        <dt>마지막 노드</dt><dd id="r-node">-</dd>
+        <dt>허가 구간</dt><dd id="r-base">-</dd>
+        <dt>예고 구간</dt><dd id="r-horizon">-</dd>
+      </dl>
+      <button type="button" class="mini" id="b-cancel" disabled>운반 오더 취소</button>
+    </section>
+    <section class="panel robot" id="p-loc" hidden>
+      <header><h2 id="l-code">-</h2><span class="chip" style="--c: #DCE2E9">보관 로케이션</span></header>
+      <dl>
+        <dt>상품</dt><dd id="l-sku">-</dd>
+        <dt>토트</dt><dd id="l-totes">-</dd>
+        <dt>실재고</dt><dd id="l-onhand">-</dd>
+        <dt>예약</dt><dd id="l-resv">-</dd>
+        <dt>할당</dt><dd id="l-alloc">-</dd>
+        <dt>가용 재고</dt><dd id="l-atp">-</dd>
+        <dt>운반 오더</dt><dd id="l-orders">-</dd>
+      </dl>
+    </section>
+    <section class="panel"><h2>운반 오더 <small id="o-count"></small></h2><ol class="rows" id="orders"></ol></section>
+    <section class="panel"><h2>알람 <small id="a-count"></small></h2><ol class="rows" id="alarms"></ol></section>
+  </div>
+
+  <section class="hud panel log" aria-label="고객 주문과 재고 변동">
+    <header>
+      <div class="tabs" role="tablist"><button type="button" role="tab" id="t-co" aria-selected="true">고객 주문</button><button type="button" role="tab" id="t-inv" aria-selected="false">재고 변동</button></div>
+      <span id="log-sub">행을 누르면 그 주문을 나르는 로봇을 봅니다</span>
+    </header>
+    <ol id="cust"></ol>
+    <ol id="inv" hidden></ol>
+  </section>
+
+  <div class="hud ctl">
+    <button type="button" id="b-ui-off">패널 숨기기</button>
+    <button type="button" class="view" id="b-view" aria-pressed="false">평면 보기</button>
+    <button type="button" class="demo-only" id="b-restart">서버 재시작</button>
+    <button type="button" class="fault" id="b-fault">고장 주입</button>
+    <button type="button" class="stop" id="b-stop" aria-pressed="false">전체 정지</button>
+  </div>
+
+  <button type="button" id="b-ui-on">패널 보기</button>
+  <p class="hud wait" id="wait" hidden></p>
+  <p class="fallback" id="fallback">이 브라우저에서는 3D 화면을 표시할 수 없습니다. WebGL을 지원하는 브라우저로 열어 주세요.</p>
+</div>

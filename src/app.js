@@ -65,6 +65,18 @@
   var controlMap = new Sim.MapView($('controlMap'), map);
   window.addEventListener('resize', function () { robotMap.resize(); controlMap.resize(); });
 
+  // 관제 탭의 2D / 3D 전환. 3D 는 켤 때만 만들고, 끄면 없앤다(그리는 비용이 크다).
+  var view3d = Sim.View3D && Sim.View3D.available() ? new Sim.View3D($('controlStage'), map) : null;
+  if (!view3d) $('viewSwitch').hidden = true;
+  function setView(kind) {
+    if (!view3d) return;
+    if (kind === '3d') { view3d.open(); view3d.update(S.fleetState || {}); } else view3d.close();
+    $('controlLegend').hidden = kind === '3d';
+    Array.prototype.forEach.call($('viewSwitch').children, function (b) { b.classList.toggle('on', b.dataset.view === kind); });
+    try { localStorage.setItem('fleet-simulator-view', kind); } catch (e) { /* 저장 못 해도 동작에는 지장 없다 */ }
+  }
+  $('viewSwitch').addEventListener('click', function (ev) { if (ev.target.dataset.view) setView(ev.target.dataset.view); });
+
   /* ---------- 탭 ---------- */
   var currentTab = 'robots';
   function showTab(name) {
@@ -154,7 +166,7 @@
   DemoClient.prototype.request = function (method, path, body) { return Promise.resolve(this.demo.handle(method, path, body)); };
   DemoClient.prototype.close = function () {};
 
-  function onFleetState(state) { S.fleetState = state; S.stateAt = Date.now(); }
+  function onFleetState(state) { S.fleetState = state; S.stateAt = Date.now(); if (view3d) view3d.update(state); }
 
   /* ---------- 시작·중지 ---------- */
   function start(mode) {

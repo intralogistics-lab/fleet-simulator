@@ -8,6 +8,8 @@
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {
-    "mqtt": "^5.10.0"
+    "esbuild": "^0.28.2",
+    "mqtt": "^5.10.0",
+    "three": "^0.186.1"
   }
 }
