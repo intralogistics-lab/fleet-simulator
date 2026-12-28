@@ -232,6 +232,9 @@
   $('startAll').addEventListener('click', function () { start('robots'); });
   $('startView').addEventListener('click', function () { start('view'); });
   $('startDemo').addEventListener('click', function () { start('demo'); });
+  // 데모용 서버는 simulator-demo.html 에만 들어 있다. 없으면 데모 버튼을 감춘다
+  var HAS_DEMO = typeof Sim.DemoServer === 'function';
+  if (!HAS_DEMO) { $('startDemo').hidden = true; $('scnDemo').hidden = true; }
   window.addEventListener('beforeunload', function () { if (S.fleet) S.fleet.stop(); });
 
   /* ---------- 시간 진행 ---------- */
@@ -625,6 +628,6 @@
   }
   requestAnimationFrame(frame);
 
-  if (query.get('demo') === '1') start('demo');
+  if (query.get('demo') === '1' && HAS_DEMO) start('demo');
   else if (query.get('view') === '1') start('view');
 })();
