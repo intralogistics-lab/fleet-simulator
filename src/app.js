@@ -1,5 +1,5 @@
 /*
- * 화면: 로봇 탭(가상 로봇), 관제 화면 탭, 작업자 패널 탭.
+ * 화면: 로봇 탭(가상 로봇), 관제 화면 탭, 작업자 패널 탭, 시나리오 탭.
  * 관제 화면과 작업자 패널은 서버가 준 FleetState 만 그린다. 스스로 판단하지 않는다.
  */
 (function () {
@@ -40,9 +40,9 @@
   }
 
   /* ---------- 설정 ---------- */
-  var DEFAULTS = { brokerUrl: 'ws://localhost:9001', team: 't01', brokerPass: '', robotCount: 3, seed: 1,
+  var DEFAULTS = { brokerUrl: 'ws://localhost:9001', team: 't01', brokerPass: '', robotCount: 3, seed: 1, robotSpeed: 2, drainPerNode: 0.1,
     apiBase: 'http://localhost:8080', wsUrl: 'ws://localhost:8080/ws', jwt: '', cancelPath: '/api/transport-orders/{id}/cancel', operatorId: 'op-01' };
-  var FIELDS = ['brokerUrl', 'team', 'brokerPass', 'robotCount', 'seed', 'apiBase', 'wsUrl', 'jwt', 'cancelPath', 'operatorId'];
+  var FIELDS = ['brokerUrl', 'team', 'brokerPass', 'robotCount', 'seed', 'robotSpeed', 'drainPerNode', 'apiBase', 'wsUrl', 'jwt', 'cancelPath', 'operatorId'];
   var settings = Object.assign({}, DEFAULTS);
   try { Object.assign(settings, JSON.parse(localStorage.getItem('fleet-simulator') || '{}')); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
   [['broker', 'brokerUrl'], ['team', 'team'], ['robots', 'robotCount'], ['seed', 'seed'], ['api', 'apiBase'], ['ws', 'wsUrl']].forEach(function (p) {
@@ -53,12 +53,15 @@
     FIELDS.forEach(function (f) { settings[f] = $(f).value.trim(); });
     settings.robotCount = Math.max(1, Math.min(12, parseInt(settings.robotCount, 10) || 3));
     settings.seed = parseInt(settings.seed, 10) || 1;
+    settings.robotSpeed = Math.max(0.5, Math.min(10, parseFloat(settings.robotSpeed) || DEFAULTS.robotSpeed));
+    var drain = parseFloat(settings.drainPerNode);
+    settings.drainPerNode = isNaN(drain) ? DEFAULTS.drainPerNode : Math.max(0, Math.min(5, drain));
     settings.cancelPath = settings.cancelPath || DEFAULTS.cancelPath;
     try { localStorage.setItem('fleet-simulator', JSON.stringify(settings)); } catch (e) { /* 무시 */ }
   }
 
   /* ---------- 상태 ---------- */
-  var S = { mode: null, fleet: null, demo: null, server: null, fleetState: null, stateAt: 0, selected: null,
+  var S = { mode: null, fleet: null, demo: null, server: null, run: null, fleetState: null, stateAt: 0, selected: null,
     blockedSince: {}, lastScan: {}, hiddenAt: 0 };
   $('mapId').textContent = map.mapId;
   var robotMap = new Sim.MapView($('robotMap'), map);
@@ -82,7 +85,7 @@
   function showTab(name) {
     currentTab = name;
     Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b.dataset.tab === name); });
-    ['robots', 'control', 'worker'].forEach(function (t) { $('tab-' + t).classList.toggle('on', t === name); });
+    ['robots', 'control', 'worker', 'scenario'].forEach(function (t) { $('tab-' + t).classList.toggle('on', t === name); });
     robotMap.resize(); controlMap.resize();
   }
   $('tabs').addEventListener('click', function (ev) { if (ev.target.dataset.tab) showTab(ev.target.dataset.tab); });
@@ -104,14 +107,18 @@
     this.timer = setInterval(function () { self.poll(); }, 1000);
     this.poll();
   }
-  HttpServer.prototype.request = function (method, path, body) {
+  /* opts.auth === false 면 토큰을 붙이지 않는다(로그인, 결제 콜백). 10초 안에 답이 없으면 실패로 본다 */
+  HttpServer.prototype.request = function (method, path, body, opts) {
     var headers = { 'Content-Type': 'application/json' };
-    if (this.token) headers.Authorization = 'Bearer ' + this.token;
-    return fetch(this.base + path, { method: method, headers: headers, body: body == null ? undefined : JSON.stringify(body) })
+    if (this.token && !(opts && opts.auth === false)) headers.Authorization = 'Bearer ' + this.token;
+    var abort = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = abort ? setTimeout(function () { abort.abort(); }, 10000) : null;
+    return fetch(this.base + path, { method: method, headers: headers, body: body == null ? undefined : JSON.stringify(body), signal: abort ? abort.signal : undefined })
       .then(function (res) {
         return res.text().then(function (text) {
           var data = null;
           try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text.slice(0, 200) }; }
+          clearTimeout(timer);
           return { status: res.status, body: data };
         });
       })
@@ -162,29 +169,43 @@
   HttpServer.prototype.close = function () { this.closed = true; clearInterval(this.timer); if (this.ws) { var w = this.ws; this.ws = null; w.close(); } };
 
   /* 데모: 페이지 안의 작은 서버를 직접 부른다 */
-  function DemoClient(demo) { this.demo = demo; this.status = 'demo'; }
+  function DemoClient(demo) { this.demo = demo; this.status = 'demo'; this.token = ''; }
   DemoClient.prototype.request = function (method, path, body) { return Promise.resolve(this.demo.handle(method, path, body)); };
   DemoClient.prototype.close = function () {};
 
   function onFleetState(state) { S.fleetState = state; S.stateAt = Date.now(); if (view3d) view3d.update(state); }
 
   /* ---------- 시작·중지 ---------- */
-  function start(mode) {
+  /* 위쪽 JWT 칸은 실행 중에도 바꿀 수 있다 */
+  $('jwt').addEventListener('input', function () {
+    settings.jwt = this.value.trim();
+    if (S.server) S.server.token = settings.jwt;
+    try { localStorage.setItem('fleet-simulator', JSON.stringify(settings)); } catch (e) { /* 무시 */ }
+  });
+
+  /* over: 시나리오가 정하는 값 { robots, speed, loadUnits, msg } */
+  function start(mode, over) {
     readSettings();
-    var msg = $('setupMsg');
+    over = over || {};
+    var msg = $(over.msg || 'setupMsg'), factor = over.speed || 1;
+    var robotCount = over.robots || settings.robotCount;
+    var base = Sim.DEFAULTS;
+    var config = { speed: settings.robotSpeed * factor, drainPerNode: settings.drainPerNode,
+      loadActionSec: base.loadActionSec / factor, chargePerSec: base.chargePerSec * factor };
     msg.textContent = '';
     if (mode !== 'view') {
       var transport;
       if (mode === 'demo') transport = { type: 'loop', broker: new Sim.LoopBroker() };
       else {
-        if (!/^wss?:\/\//.test(settings.brokerUrl)) { msg.textContent = '브로커 주소는 ws:// 로 시작해야 합니다(예: ws://localhost:9001)'; return; }
-        if (!settings.team) { msg.textContent = '팀 계정을 넣으세요'; return; }
+        if (!/^wss?:\/\//.test(settings.brokerUrl)) { msg.textContent = '브로커 주소는 ws:// 로 시작해야 합니다(예: ws://localhost:9001)'; return false; }
+        if (!settings.team) { msg.textContent = '팀 계정을 넣으세요'; return false; }
         transport = { type: 'mqtt', mqtt: window.mqtt, url: settings.brokerUrl, username: settings.team, password: settings.brokerPass };
       }
-      S.fleet = new Sim.Fleet(map, { team: settings.team || 'demo', robots: settings.robotCount, seed: settings.seed, transport: transport, onLog: appendLog });
+      S.fleet = new Sim.Fleet(map, { team: settings.team || 'demo', robots: robotCount, seed: settings.seed, transport: transport, onLog: appendLog, config: config });
       if (mode === 'demo') {
         S.demo = new Sim.DemoServer(map, { conn: transport.broker, team: S.fleet.team, seed: settings.seed,
-          robots: S.fleet.robots.map(function (r) { return r.serialNumber; }) });
+          robots: S.fleet.robots.map(function (r) { return r.serialNumber; }),
+          loadUnits: over.loadUnits, config: over.loadUnits ? { orderIntervalSec: 0 } : null });
       }
       S.fleet.start();
       var filter = $('logFilter');
@@ -195,12 +216,15 @@
     S.mode = mode;
     $('setup').hidden = true;
     $('openSetup').textContent = '중지';
-    showTab(mode === 'view' ? 'control' : 'robots');
+    if (!over.keepTab) showTab(mode === 'view' ? 'control' : 'robots');
+    return true;
   }
   function stop() {
+    if (S.run) S.run.stop();
     if (S.fleet) S.fleet.stop();
     if (S.server) S.server.close();
     S.mode = null; S.fleet = null; S.demo = null; S.server = null; S.fleetState = null; S.blockedSince = {};
+    // 끝난 시나리오의 리포트는 남겨 둔다
     $('setup').hidden = false;
     $('openSetup').textContent = '설정';
     $('log').textContent = '';
@@ -219,6 +243,7 @@
       var step = Math.min(0.1, t);
       if (S.fleet) S.fleet.tick(step);
       if (S.demo) S.demo.tick(step);
+      if (S.run) S.run.tick(step);
     }
   }
   // 탭이 뒤로 가도 늦어지지 않게 타이머를 워커에 둔다. 워커를 못 만들면 일반 타이머로 돈다
@@ -397,13 +422,107 @@
     }, function (w, t) { w.item = t; setText(w.what, t.sku + ' × ' + t.qty); }, '도착한 상자가 없습니다');
   }
 
+  /* ---------- 로봇 찾기 ---------- */
+  $('robotFind').addEventListener('input', function () {
+    var q = this.value.trim().toUpperCase(), robots = (S.fleetState && S.fleetState.robots) || [];
+    var hit = q ? robots.filter(function (r) { return String(r.serialNumber).toUpperCase().indexOf(q) >= 0; })[0] : null;
+    if (!q) { setClass(this, 'find'); return; } // 칸을 비웠을 때는 눌러서 고른 로봇을 그대로 둔다
+    S.selected = hit ? hit.serialNumber : null;
+    robotMap.selected = controlMap.selected = S.selected;
+    setClass(this, 'find' + (q && !hit ? ' miss' : ''));
+    var entry = hit && $('ctlRobots')._items && $('ctlRobots')._items[hit.serialNumber];
+    if (entry) entry.node.scrollIntoView({ block: 'nearest' });
+  });
+
+  /* ---------- 시나리오 ---------- */
+  var SCN = window.SCENARIOS || { list: [], seed: [] };
+  SCN.list.forEach(function (s) { $('scnId').appendChild(el('option', { value: s.id, text: s.name + ' · 로봇 ' + s.robots + '대 · 주문 ' + s.orders.length + '건' })); });
+  function scenarioById(id) { return SCN.list.filter(function (s) { return s.id === id; })[0]; }
+  function describeScenario() {
+    var s = scenarioById($('scnId').value);
+    if (!s) return;
+    var lines = s.orders.reduce(function (n, o) { return n + o.lines.length; }, 0);
+    setText($('scnInfo'), s.note + '. 주문 라인 ' + lines + '개, 주문이 들어가는 시간 ' + Math.round(s.lengthSec / 60) + '분, 그 뒤 최대 ' + Math.round(s.timeLimitSec / 60) + '분 기다립니다. 서버에 로봇 AMR-01~AMR-' + String(s.robots).padStart(2, '0') + ' 와 시작 재고(scenario-seed.csv)가 먼저 들어 있어야 합니다.');
+  }
+  $('scnId').addEventListener('change', describeScenario);
+  describeScenario();
+  function scnLog(text) {
+    var box = $('scnLog');
+    box.appendChild(el('div', { text: text, class: /거절|못했|어긋|한도/.test(text) ? 'w' : '' }));
+    box.scrollTop = box.scrollHeight;
+  }
+  function showNotice(text) { setText($('noticeText'), text); $('notice').hidden = false; }
+  $('noticeClose').addEventListener('click', function () { $('notice').hidden = true; });
+
+  function startScenario(mode) {
+    var scenario = scenarioById($('scnId').value), speed = +$('scnSpeed').value || 1;
+    if (!scenario) return;
+    if (S.mode) stop();
+    $('scnLog').textContent = ''; $('scnReportCard').hidden = true; $('notice').hidden = true;
+    if (!start(mode, { robots: scenario.robots, speed: speed, loadUnits: mode === 'demo' ? SCN.seed : null, msg: 'scnMsg', keepTab: true })) return;
+    var email = $('scnEmail').value.trim();
+    var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var runTag = two(d.getMonth() + 1) + two(d.getDate()) + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds());
+    S.run = new Sim.ScenarioRun({ scenario: scenario, api: S.server, fleet: S.fleet, speed: speed, seed: settings.seed, runTag: runTag, operatorId: settings.operatorId,
+      login: mode === 'demo' || !email ? null : { email: email, password: $('scnPassword').value },
+      getFleetState: function () { return S.fleetState && Date.now() - S.stateAt < 5000 ? S.fleetState : null; }, onLog: scnLog, onNotice: showNotice,
+      onChange: function () { if (S.run && S.run.report) renderReport(S.run.report); } });
+    // 로봇이 브로커에 붙고 서버가 첫 state 를 받을 시간을 준 뒤 시작한다
+    var run = S.run;
+    setTimeout(function () { if (S.run === run && run.phase === 'idle') run.start(); }, mode === 'demo' ? 1500 : 3000);
+  }
+  $('scnStart').addEventListener('click', function () { startScenario('robots'); });
+  $('scnDemo').addEventListener('click', function () { startScenario('demo'); });
+  $('scnStop').addEventListener('click', function () { if (S.run) S.run.stop(); });
+
+  function renderReport(r) {
+    var m = r.server || {}, co = m.customerOrders || {}, to = m.transportOrders || {}, sim = r.simulator;
+    var show = function (v) { return v == null ? '-' : String(v); };
+    var rows = [
+      ['시나리오', r.name + ' · 시드 ' + r.seed + (r.speed !== 1 ? ' · ' + r.speed + '배속' : '')],
+      ['걸린 시간', Math.round(r.durationSec) + '초' + (r.timeLimitHit ? ' (시간 한도에 닿음)' : '')],
+      ['Scheduler', show(m.scheduler)],
+      ['주문 (넣음 / 결제 완료)', sim.orders + ' / ' + sim.paymentsAccepted],
+      ['서버: 결제 완료 / 피킹 완료', show(co.paid) + ' / ' + show(co.picked)],
+      ['완료율', show(m.completionRate)],
+      ['확정한 라인', show(m.linesConfirmed) + ' (보낸 확정 ' + sim.confirmsAccepted + '건)'],
+      ['LPH', show(m.lph)], ['가동률', show(m.utilization)], ['평균 대기(초)', show(m.avgWaitSec)],
+      ['교착 횟수', show(m.deadlockCount)], ['복구 시간(초)', show(m.recoveryTimeSec)],
+      ['운반 오더 (생성 / 완료 / 실패 / 취소)', [to.created, to.completed, to.failed, to.cancelled].map(show).join(' / ')],
+      ['다시 보낸 요청', sim.retries],
+    ];
+    var table = $('scnReport');
+    table.textContent = '';
+    rows.forEach(function (row) { table.appendChild(el('tr', {}, [el('td', { text: row[0] }), el('td', { text: row[1] })])); });
+    var box = $('scnMismatch');
+    box.textContent = '';
+    r.mismatches.forEach(function (x) { box.appendChild(el('div', { text: '어긋난 값: ' + x })); });
+    $('scnReportCard').hidden = false;
+  }
+  $('scnDownload').addEventListener('click', function () {
+    if (!S.run || !S.run.report) return;
+    var a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(S.run.report, null, 2) + '\n'], { type: 'application/json' })), download: Sim.ScenarioRun.fileName(S.run.report) });
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  function refreshScenario() {
+    var run = S.run, busy = !!run && (run.phase === 'idle' || run.phase === 'preparing' || run.phase === 'running' || run.phase === 'finishing');
+    $('scnStart').disabled = busy; $('scnDemo').disabled = busy; $('scnStop').hidden = !busy;
+    if (!run) { setText($('scnPhase'), ''); return; }
+    var p = run.progress(), names = { idle: '', preparing: '준비 중', running: '실행 중', finishing: '지표 읽는 중', done: '끝', failed: '멈춤' };
+    setText($('scnPhase'), names[p.phase] + (p.error ? ' · ' + p.error : ''));
+    var tiles = [[p.time, '지난 시간 (한도 ' + p.limit + ')'], [p.ordersDone + '/' + p.orders, '결제까지 끝난 주문'], [p.confirms, '확정'], [p.retries, '다시 보낸 요청']];
+    syncList($('scnProgress'), tiles, function (t) { return t[1]; }, function () {
+      var b = el('b'), s = el('span'); return { node: el('div', {}, [b, s]), b: b, s: s };
+    }, function (e, t) { setText(e.b, t[0]); setText(e.s, t[1]); }, ' ');
+  }
+
   /* ---------- 화면 갱신 ---------- */
   function legend(node, items) {
     items.forEach(function (it) { var i = el('i'); i.style.background = it[1]; node.appendChild(el('span', {}, [i, document.createTextNode(it[0])])); });
   }
   var C = Sim.STATE_COLOR;
   legend($('robotLegend'), [['대기', C.IDLE], ['수행 중', C.EXECUTING], ['충전', C.CHARGING], ['정지', C.PAUSED], ['오류', C.ERROR], ['허가받은 길', '#4ade80'], ['예고만 받은 길', '#64748b']]);
-  legend($('controlLegend'), [['IDLE', C.IDLE], ['EXECUTING', C.EXECUTING], ['CHARGING', C.CHARGING], ['PAUSED', C.PAUSED], ['ERROR', C.ERROR], ['OFFLINE', C.OFFLINE], ['POSITION_UNKNOWN', C.POSITION_UNKNOWN]]);
+  legend($('controlLegend'), [['IDLE', C.IDLE], ['EXECUTING', C.EXECUTING], ['CHARGING', C.CHARGING], ['PAUSED', C.PAUSED], ['ERROR', C.ERROR], ['OFFLINE', C.OFFLINE], ['POSITION_UNKNOWN', C.POSITION_UNKNOWN], ['UNAVAILABLE', C.UNAVAILABLE]]);
 
   function chips() {
     var list = [];
@@ -417,7 +536,9 @@
       list.push([st === 'ws' ? '서버 WebSocket' : st === 'poll' ? '서버 폴링(WebSocket 끊김)' : '서버 연결 안 됨', st === 'ws' ? 'ok' : st === 'poll' ? 'warn' : 'bad']);
     }
     var fs = S.fleetState;
+    if (fs && fs.recovering) list.push(['복구 중', 'warn']);
     if (fs && fs.fleetPaused) list.push(['전체 정지 중', 'warn']);
+    if (S.run && S.run.phase === 'running') list.push([S.run.scenario.id + ' ' + S.run.progress().time, 'ok']);
     if (fs && fs.blockedRobots) list.push(['대기 중 로봇 ' + fs.blockedRobots, 'warn']);
     if (deadlockSuspected()) list.push(['교착 의심', 'bad']);
     syncList($('chips'), list, function (c) { return c[0]; }, function () { var n = el('span'); return { node: n }; },
@@ -440,6 +561,7 @@
   function refresh() {
     if (S.demo) onFleetState(S.demo.fleetState());
     chips();
+    refreshScenario();
     if (S.fleet) {
       var busy = S.fleet.robots.filter(function (r) { return r.hasActiveOrder(); }).length;
       setText($('robotSummary'), S.fleet.robots.length + '대 · 오더 수행 ' + busy + ' · 보냄 ' + S.fleet.count.sent + ' · 받음 ' + S.fleet.count.received);

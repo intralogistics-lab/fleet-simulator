@@ -1,0 +1,358 @@
+{
+ "id": "S1",
+ "name": "S1 기준",
+ "robots": 4,
+ "note": "고장 없음. 기본 구현과 비교하는 기준",
+ "mapId": "sparta-fc-v1",
+ "lengthSec": 600,
+ "timeLimitSec": 900,
+ "confirmDelaySec": 5,
+ "orders": [
+  {
+   "at": 2.2,
+   "orderNo": "S1-0001",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0007",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 31.1,
+   "orderNo": "S1-0002",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 43.7,
+   "orderNo": "S1-0003",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0008",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 74,
+   "orderNo": "S1-0004",
+   "lines": [
+    {
+     "sku": "SKU-0005",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 81,
+   "orderNo": "S1-0005",
+   "lines": [
+    {
+     "sku": "SKU-0005",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 103.1,
+   "orderNo": "S1-0006",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 120.7,
+   "orderNo": "S1-0007",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 147,
+   "orderNo": "S1-0008",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 171.9,
+   "orderNo": "S1-0009",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 182.3,
+   "orderNo": "S1-0010",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 210.3,
+   "orderNo": "S1-0011",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 220.7,
+   "orderNo": "S1-0012",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 245.4,
+   "orderNo": "S1-0013",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 267.6,
+   "orderNo": "S1-0014",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 284.5,
+   "orderNo": "S1-0015",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0005",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 312.2,
+   "orderNo": "S1-0016",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 330,
+   "orderNo": "S1-0017",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 354,
+   "orderNo": "S1-0018",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 370.3,
+   "orderNo": "S1-0019",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 381.8,
+   "orderNo": "S1-0020",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 411.6,
+   "orderNo": "S1-0021",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 431.1,
+   "orderNo": "S1-0022",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 443,
+   "orderNo": "S1-0023",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 470.1,
+   "orderNo": "S1-0024",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 488,
+   "orderNo": "S1-0025",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 515.4,
+   "orderNo": "S1-0026",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 522.5,
+   "orderNo": "S1-0027",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0010",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 546.1,
+   "orderNo": "S1-0028",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 561.7,
+   "orderNo": "S1-0029",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 594.4,
+   "orderNo": "S1-0030",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0005",
+     "qty": 2
+    }
+   ]
+  }
+ ],
+ "faults": [],
+ "notices": []
+}

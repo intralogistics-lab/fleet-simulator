@@ -37,7 +37,7 @@
         return {
           serialNumber: r.serialNumber,
           loadUnitType: 'TOTE',
-          state: r.displayState === 'POSITION_UNKNOWN' ? 'OFFLINE' : r.displayState,
+          state: r.displayState,
           subState: executing ? (r.blocked ? 'BLOCKED' : 'MOVING') : null,
           lastNodeId: r.lastNodeId,
           batteryCharge: r.stateOfCharge,

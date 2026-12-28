@@ -1,0 +1,694 @@
+{
+ "id": "S2",
+ "name": "S2 밀집",
+ "robots": 8,
+ "note": "A존 보관 로케이션에 주문이 몰린다. 좁은 통로에서 마주 보는 일이 잦다",
+ "mapId": "sparta-fc-v1",
+ "lengthSec": 600,
+ "timeLimitSec": 900,
+ "confirmDelaySec": 5,
+ "orders": [
+  {
+   "at": 1,
+   "orderNo": "S2-0001",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 12.9,
+   "orderNo": "S2-0002",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 22.2,
+   "orderNo": "S2-0003",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 34,
+   "orderNo": "S2-0004",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 41.5,
+   "orderNo": "S2-0005",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 53.6,
+   "orderNo": "S2-0006",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 61.3,
+   "orderNo": "S2-0007",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 70.9,
+   "orderNo": "S2-0008",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 86.5,
+   "orderNo": "S2-0009",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 94.3,
+   "orderNo": "S2-0010",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 106.6,
+   "orderNo": "S2-0011",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 113,
+   "orderNo": "S2-0012",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 123.2,
+   "orderNo": "S2-0013",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 133.3,
+   "orderNo": "S2-0014",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 146.2,
+   "orderNo": "S2-0015",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 154.9,
+   "orderNo": "S2-0016",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 162.2,
+   "orderNo": "S2-0017",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 172.1,
+   "orderNo": "S2-0018",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 181.5,
+   "orderNo": "S2-0019",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 190.2,
+   "orderNo": "S2-0020",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 202.9,
+   "orderNo": "S2-0021",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 213.8,
+   "orderNo": "S2-0022",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 226.9,
+   "orderNo": "S2-0023",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 230.4,
+   "orderNo": "S2-0024",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 245.1,
+   "orderNo": "S2-0025",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 257.7,
+   "orderNo": "S2-0026",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 266.9,
+   "orderNo": "S2-0027",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 274.9,
+   "orderNo": "S2-0028",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 287.4,
+   "orderNo": "S2-0029",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 293.1,
+   "orderNo": "S2-0030",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 307.6,
+   "orderNo": "S2-0031",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 315.9,
+   "orderNo": "S2-0032",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 325.4,
+   "orderNo": "S2-0033",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 335.1,
+   "orderNo": "S2-0034",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 341.4,
+   "orderNo": "S2-0035",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 355.8,
+   "orderNo": "S2-0036",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 360.3,
+   "orderNo": "S2-0037",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 376.6,
+   "orderNo": "S2-0038",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 380.8,
+   "orderNo": "S2-0039",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 397.1,
+   "orderNo": "S2-0040",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 407.7,
+   "orderNo": "S2-0041",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 415.1,
+   "orderNo": "S2-0042",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 420.1,
+   "orderNo": "S2-0043",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 431.5,
+   "orderNo": "S2-0044",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 447.9,
+   "orderNo": "S2-0045",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 457.1,
+   "orderNo": "S2-0046",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 461,
+   "orderNo": "S2-0047",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 475.5,
+   "orderNo": "S2-0048",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0003",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 482.2,
+   "orderNo": "S2-0049",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 494.7,
+   "orderNo": "S2-0050",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 500.8,
+   "orderNo": "S2-0051",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 511.6,
+   "orderNo": "S2-0052",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 525.6,
+   "orderNo": "S2-0053",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 530.2,
+   "orderNo": "S2-0054",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 547.8,
+   "orderNo": "S2-0055",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 554.1,
+   "orderNo": "S2-0056",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 563.9,
+   "orderNo": "S2-0057",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 570.3,
+   "orderNo": "S2-0058",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 581.5,
+   "orderNo": "S2-0059",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 596.2,
+   "orderNo": "S2-0060",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0001",
+     "qty": 2
+    }
+   ]
+  }
+ ],
+ "faults": [],
+ "notices": []
+}

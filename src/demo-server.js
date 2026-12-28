@@ -64,9 +64,15 @@
       storage[i] = storage[j]; storage[j] = tmp;
     }
     this.loadUnits = [];
-    for (var k = 0; k < this.cfg.loadUnits; k++) {
+    if (opts.loadUnits) { // 시나리오의 시작 상태를 그대로 쓴다
+      opts.loadUnits.forEach(function (u) { self.loadUnits.push({ id: u.loadUnitId, sku: u.sku, qty: u.qty, location: u.location, robot: null, home: u.location }); });
+    } else for (var k = 0; k < this.cfg.loadUnits; k++) {
       this.loadUnits.push({ id: 'TOTE-' + pad(k + 1, 4), sku: 'SKU-' + pad((k % 10) + 1, 4), qty: 20, location: storage[k].code, robot: null, home: storage[k].code });
     }
+    this.wall = opts.now ? function () { return opts.now().getTime(); } : Date.now;
+    this.customerOrders = [];   // 시나리오가 넣은 주문
+    this.waitingLines = [];     // 상자가 비기를 기다리는 주문 라인
+    this.stats = { created: 0, completed: 0, failed: 0, cancelled: 0, waitSum: 0, waitCount: 0, busySec: 0, robotSec: 0 };
 
     (opts.robots || []).forEach(function (serial) {
       self.robots[serial] = { serial: serial, connection: null, state: null, lastSeen: -1e9, lastHeaderId: -1, idleSince: 0, blockedSince: null, excluded: false };
@@ -166,12 +172,14 @@
     var o = { id: 'TO-' + pad(++this.seq.order, 4), type: type, state: 'RELEASED', robot: robot || null, onlyFor: robot || null, from: from, to: to,
       loadUnitId: loadUnitId || null, pickTaskId: pickTaskId || null, path: [], applied: {}, actionIds: [], releasedAt: this.now, resend: 0 };
     this.orders.push(o);
+    this.stats.created++;
     return o;
   };
 
   P.close = function (order, state) {
     order.state = state;
     order.closedAt = this.now;
+    if (state === 'COMPLETED') this.stats.completed++; else if (state === 'FAILED') this.stats.failed++; else if (state === 'CANCELLED') this.stats.cancelled++;
     var lu = this.loadUnit(order.loadUnitId);
     if (state === 'COMPLETED' && order.type === 'RETURN' && lu) lu.home = order.to;
     if (state !== 'COMPLETED' && lu) this.rescue(lu, order);
@@ -235,6 +243,7 @@
   /* 로봇을 정하고 경로를 만들어 order 를 보낸다 */
   P.assign = function (order, robot) {
     var here = robot.state.lastNodeId, lu = this.loadUnit(order.loadUnitId), self = this;
+    if (order.assignedOnce !== true) { order.assignedOnce = true; this.stats.waitSum += this.now - order.releasedAt; this.stats.waitCount++; }
     var fromNode = order.from ? this.loc[order.from].nodeId : here, toNode = this.loc[order.to].nodeId;
     var first = this.route(here, fromNode), second = this.route(fromNode, toNode);
     if (!first || !second) { order.state = 'UNROUTABLE'; this.alarm('MEDIUM', '오더 ' + order.id + ' 경로 없음', null, order.id, 'route:' + order.id); return; }
@@ -296,6 +305,13 @@
     var self = this, serials = Object.keys(this.robots);
 
     if (this.cfg.orderIntervalSec > 0 && this.sinceOrder >= this.cfg.orderIntervalSec && !this.fleetPaused) { this.sinceOrder = 0; this.newCustomerOrder(); }
+    this.waitingLines = this.waitingLines.filter(function (w) { return !self.pickLine(w.order, w.line); });
+    serials.forEach(function (serial) { // 가동률 재료
+      var r0 = self.robots[serial];
+      if (r0.connection !== 'ONLINE') return;
+      self.stats.robotSec += 1;
+      if (self.activeOrder(serial)) self.stats.busySec += 1;
+    });
     if (this.cfg.autoConfirmSec > 0) this.tasks.forEach(function (t) {
       if (t.status === 'READY' && self.now - t.readyAt >= self.cfg.autoConfirmSec) self.confirm(t.id, { loadUnitId: t.loadUnitId, sku: t.sku, qty: t.qty, scanId: 'auto-' + t.id, operatorId: 'auto' });
     });
@@ -368,6 +384,55 @@
     this.createOrder('PICK', lu.location, station.code, lu.id, task.id, null);
   };
 
+  /* 주문 라인 하나에 상자를 골라 피킹 작업과 PICK 오더를 만든다. 쓸 수 있는 상자가 없으면 false */
+  P.pickLine = function (order, line) {
+    var self = this;
+    var lu = this.loadUnits.filter(function (u) {
+      return u.sku === line.sku && u.qty >= line.qty && u.location && self.loc[u.location].type === 'STORAGE' &&
+        !self.tasks.some(function (t) { return t.loadUnitId === u.id && (t.status === 'WAITING' || t.status === 'READY'); }) &&
+        !self.orders.some(function (o) { return o.loadUnitId === u.id && ['COMPLETED', 'FAILED', 'CANCELLED'].indexOf(o.state) < 0; });
+    })[0];
+    if (!lu) return false;
+    var from = this.loc[lu.location].nodeId, station = null;
+    this.byType('PICK_STATION').forEach(function (st) {
+      var d = self.distance(from, st.nodeId);
+      if (!station || d < station.d) station = { d: d, code: st.code };
+    });
+    var task = { id: 'PT-' + pad(++this.seq.task, 4), loadUnitId: lu.id, sku: lu.sku, qty: line.qty, station: station.code, status: 'WAITING', from: lu.location, line: line };
+    this.tasks.push(task);
+    this.createOrder('PICK', lu.location, station.code, lu.id, task.id, null);
+    return true;
+  };
+
+  P.acceptOrder = function (body) {
+    if (!body || !body.orderNo || !Array.isArray(body.lines) || !body.lines.length) return { status: 400, body: { message: 'orderNo 와 lines 가 필요합니다' } };
+    if (this.customerOrders.some(function (o) { return o.orderNo === body.orderNo; })) return { status: 409, body: { message: '이미 있는 주문 번호' } };
+    this.customerOrders.push({ orderNo: body.orderNo, state: 'CREATED', lines: body.lines.map(function (l) { return { sku: l.sku, qty: l.qty, done: false }; }) });
+    return { status: 201, body: { orderNo: body.orderNo, state: 'CREATED' } };
+  };
+  P.paymentCallback = function (body) {
+    var self = this, order = this.customerOrders.filter(function (o) { return o.orderNo === (body || {}).orderNo; })[0];
+    if (!order) return { status: 404, body: { message: '없는 주문' } };
+    if (body.result === 'PAID' && order.state === 'CREATED') {
+      order.state = 'PAID'; order.paidAt = this.wall();
+      order.lines.forEach(function (line) { if (!self.pickLine(order, line)) self.waitingLines.push({ order: order, line: line }); });
+    }
+    return { status: 200, body: { orderNo: order.orderNo, state: order.state, reason: null } };
+  };
+  P.metrics = function (from, to) {
+    var a = Date.parse(from), b = Date.parse(to), s = this.stats, hours = (b - a) / 3600000;
+    var paid = this.customerOrders.filter(function (o) { return o.paidAt >= a && o.paidAt <= b; });
+    var picked = paid.filter(function (o) { return o.lines.every(function (l) { return l.done; }); }).length;
+    var lines = this.customerOrders.reduce(function (n, o) { return n + o.lines.filter(function (l) { return l.doneAt >= a && l.doneAt <= b; }).length; }, 0);
+    var r2 = function (x) { return Math.round(x * 100) / 100; };
+    return { from: from, to: to, scheduler: 'demo', robots: Object.keys(this.robots).length,
+      customerOrders: { paid: paid.length, picked: picked },
+      transportOrders: { created: s.created, completed: s.completed, failed: s.failed, cancelled: s.cancelled, closedByOperator: 0 },
+      completionRate: paid.length ? r2(picked / paid.length) : 0, linesConfirmed: lines, lph: hours > 0 ? r2(lines / hours) : 0,
+      utilization: s.robotSec ? r2(s.busySec / s.robotSec) : 0, avgWaitSec: s.waitCount ? r2(s.waitSum / s.waitCount) : 0,
+      deadlockCount: 0, recoveryTimeSec: null };
+  };
+
   P.dispatch = function () {
     var self = this;
     this.orders.forEach(function (order) {
@@ -419,6 +484,7 @@
     if (body.loadUnitId !== t.loadUnitId || body.sku !== t.sku || body.qty !== t.qty) return { status: 400, body: { message: '상자·SKU·수량이 피킹 작업과 다릅니다' } };
     var lu = this.loadUnit(t.loadUnitId);
     t.status = 'DONE'; t.scanId = body.scanId; lu.qty -= t.qty;
+    if (t.line) { t.line.done = true; t.line.doneAt = this.wall(); }
     this.createOrder('RETURN', t.station, this.freeStorage(lu), lu.id, null, null);
     return { status: 200, body: { pickTaskId: t.id, status: 'DONE' } };
   };
@@ -428,6 +494,10 @@
     var self = this, m;
     var all = function (type) { Object.keys(self.robots).forEach(function (s) { self.instant(s, type, type + '-' + self.now + '-' + s); }); };
     if (method === 'GET' && path === '/api/fleet/state') return { status: 200, body: this.fleetState() };
+    if (path === '/api/auth/login') return { status: 200, body: { token: 'demo' } };
+    if (method === 'POST' && path === '/api/orders') return this.acceptOrder(body);
+    if (path === '/api/payments/callback') return this.paymentCallback(body);
+    if (method === 'GET' && (m = /^\/api\/metrics\?from=([^&]+)&to=([^&]+)$/.exec(path))) return { status: 200, body: this.metrics(decodeURIComponent(m[1]), decodeURIComponent(m[2])) };
     if (path === '/api/fleet/pause') { this.fleetPaused = true; all('startPause'); return { status: 200, body: {} }; }
     if (path === '/api/fleet/resume') { this.fleetPaused = false; all('stopPause'); return { status: 200, body: {} }; }
     if ((m = /^\/api\/robots\/([^/]+)\/(pause|resume)$/.exec(path)) && this.robots[m[1]]) {

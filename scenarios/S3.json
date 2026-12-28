@@ -1,0 +1,489 @@
+{
+ "id": "S3",
+ "name": "S3 장애",
+ "robots": 6,
+ "note": "로봇 고장 세 번과 서버 재시작 안내",
+ "mapId": "sparta-fc-v1",
+ "lengthSec": 600,
+ "timeLimitSec": 900,
+ "confirmDelaySec": 5,
+ "orders": [
+  {
+   "at": 11.2,
+   "orderNo": "S3-0001",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 21.1,
+   "orderNo": "S3-0002",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 33.8,
+   "orderNo": "S3-0003",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0005",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 50.9,
+   "orderNo": "S3-0004",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 62.7,
+   "orderNo": "S3-0005",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 81.5,
+   "orderNo": "S3-0006",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0004",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 95.3,
+   "orderNo": "S3-0007",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 108.6,
+   "orderNo": "S3-0008",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 120.6,
+   "orderNo": "S3-0009",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0008",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 146.9,
+   "orderNo": "S3-0010",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 152.9,
+   "orderNo": "S3-0011",
+   "lines": [
+    {
+     "sku": "SKU-0005",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 175.7,
+   "orderNo": "S3-0012",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0009",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 185.5,
+   "orderNo": "S3-0013",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 206.5,
+   "orderNo": "S3-0014",
+   "lines": [
+    {
+     "sku": "SKU-0001",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 214.5,
+   "orderNo": "S3-0015",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0006",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 235.9,
+   "orderNo": "S3-0016",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 251.9,
+   "orderNo": "S3-0017",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 265.4,
+   "orderNo": "S3-0018",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0008",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 279.1,
+   "orderNo": "S3-0019",
+   "lines": [
+    {
+     "sku": "SKU-0007",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 285.7,
+   "orderNo": "S3-0020",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 301.1,
+   "orderNo": "S3-0021",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0006",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 324.1,
+   "orderNo": "S3-0022",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 334.8,
+   "orderNo": "S3-0023",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 354.2,
+   "orderNo": "S3-0024",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0005",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 362.8,
+   "orderNo": "S3-0025",
+   "lines": [
+    {
+     "sku": "SKU-0010",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 386.8,
+   "orderNo": "S3-0026",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 398.3,
+   "orderNo": "S3-0027",
+   "lines": [
+    {
+     "sku": "SKU-0003",
+     "qty": 1
+    },
+    {
+     "sku": "SKU-0006",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 412.3,
+   "orderNo": "S3-0028",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 423.1,
+   "orderNo": "S3-0029",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 438,
+   "orderNo": "S3-0030",
+   "lines": [
+    {
+     "sku": "SKU-0004",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0008",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 456.3,
+   "orderNo": "S3-0031",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 465.6,
+   "orderNo": "S3-0032",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 487.9,
+   "orderNo": "S3-0033",
+   "lines": [
+    {
+     "sku": "SKU-0009",
+     "qty": 3
+    },
+    {
+     "sku": "SKU-0008",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 502.5,
+   "orderNo": "S3-0034",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "at": 514.7,
+   "orderNo": "S3-0035",
+   "lines": [
+    {
+     "sku": "SKU-0005",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 534.2,
+   "orderNo": "S3-0036",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0008",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "at": 549.5,
+   "orderNo": "S3-0037",
+   "lines": [
+    {
+     "sku": "SKU-0008",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 559.9,
+   "orderNo": "S3-0038",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 576.4,
+   "orderNo": "S3-0039",
+   "lines": [
+    {
+     "sku": "SKU-0002",
+     "qty": 2
+    },
+    {
+     "sku": "SKU-0008",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "at": 595.6,
+   "orderNo": "S3-0040",
+   "lines": [
+    {
+     "sku": "SKU-0006",
+     "qty": 3
+    }
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "at": 180,
+   "robot": "AMR-02",
+   "type": "offline",
+   "durationSec": 30
+  },
+  {
+   "at": 300,
+   "robot": "AMR-05",
+   "type": "fatal",
+   "durationSec": 40
+  },
+  {
+   "at": 420,
+   "robot": "AMR-01",
+   "type": "reboot"
+  }
+ ],
+ "notices": [
+  {
+   "at": 240,
+   "text": "지금 서버를 재시작하세요 (kill -9 뒤 다시 실행)"
+  }
+ ]
+}

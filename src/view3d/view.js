@@ -177,6 +177,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     ERROR: 0xff2d42,
     IDLE: 0xb8c0ca,
     OFFLINE: 0x59616b,
+    POSITION_UNKNOWN: 0xa855f7,
+    UNAVAILABLE: 0x7d8794,
   };
   const STATE_KO = {
     MOVING: '이동',
@@ -188,6 +190,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     ERROR: '오류',
     IDLE: '대기',
     OFFLINE: '연결 끊김',
+    POSITION_UNKNOWN: '위치 모름',
+    UNAVAILABLE: '배정 제외',
   };
   const UNK = 0xff5ca8,
     ORDER_KO = {
