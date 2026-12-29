@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Simulator</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Fleet Simulator <span id="mapId" class="muted"></span></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="robots" class="on">로봇</button>
+    <button data-tab="control">관제 화면</button>
+    <button data-tab="worker">작업자 패널</button>
+    <button data-tab="scenario">시나리오</button>
+  </nav>
+  <div class="chips" id="chips"></div>
+  <input id="jwt" class="jwt" placeholder="OPERATOR JWT 붙여 넣기" autocomplete="off" title="로그인 응답의 토큰. 정지·확인·취소·피킹 확정 요청에 붙습니다">
+  <button id="openSetup" class="ghost">설정</button>
+</header>
+
+<div id="notice" class="banner notice" hidden><span id="noticeText"></span><button id="noticeClose" class="ghost tiny">닫기</button></div>
+<div id="hiddenWarn" class="banner" hidden>이 탭이 뒤로 가 있으면 브라우저가 타이머를 늦춰 로봇의 보고가 늦어질 수 있습니다. 시뮬레이터 탭은 앞에 두세요.</div>
+
+<section id="setup" class="setup">
+  <div class="card">
+    <h2>연결 설정</h2>
+    <div class="grid">
+      <fieldset>
+        <legend>로봇 (브로커)</legend>
+        <label>브로커 WebSocket 주소<input id="brokerUrl" placeholder="ws://localhost:9001"></label>
+        <div class="row">
+          <label>팀 계정<input id="team" placeholder="t01"></label>
+          <label>비밀번호<input id="brokerPass" type="password" placeholder="t01-pass" autocomplete="off"></label>
+        </div>
+        <div class="row">
+          <label>로봇 수<input id="robotCount" type="number" min="1" max="12"></label>
+          <label>시드<input id="seed" type="number"></label>
+        </div>
+        <div class="row">
+          <label>로봇 속도(노드/초)<input id="robotSpeed" type="number" min="0.5" max="10" step="0.5"></label>
+          <label>노드당 배터리(%)<input id="drainPerNode" type="number" min="0" max="5" step="0.05"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>관제 화면·작업자 패널 (서버)</legend>
+        <label>서버 주소<input id="apiBase" placeholder="http://localhost:8080"></label>
+        <label>WebSocket 주소<input id="wsUrl" placeholder="ws://localhost:8080/ws"></label>
+        <label>오더 취소 경로<input id="cancelPath" placeholder="/api/transport-orders/{id}/cancel"></label>
+      </fieldset>
+    </div>
+    <div class="actions">
+      <button id="startAll" class="primary">로봇 시작</button>
+      <button id="startView">로봇 없이 관제 화면만</button>
+      <button id="startDemo" class="ghost">서버 없이 데모 보기</button>
+      <span id="setupMsg" class="muted"></span>
+    </div>
+    <p class="muted small">로봇 ID는 <code>AMR-01</code>부터 차례로 붙습니다. 서버에 같은 ID로 먼저 등록해 두어야 합니다. 로봇은 <code>PP-01</code>부터 차례로 서서 시작합니다. 탭을 닫으면 로봇이 사라집니다.</p>
+  </div>
+</section>
+
+<main>
+  <section class="tab on" id="tab-robots">
+    <div class="stage"><canvas id="robotMap"></canvas><div class="legend" id="robotLegend"></div></div>
+    <aside class="side">
+      <div class="panel grow"><h3>로봇 <span id="robotSummary" class="muted"></span></h3><div id="robotCards" class="list"></div></div>
+      <div class="panel log"><h3>로그 <select id="logFilter"><option value="">전체</option></select><button id="logClear" class="ghost tiny">지우기</button></h3><div id="log" class="logbox"></div></div>
+    </aside>
+  </section>
+
+  <section class="tab" id="tab-control">
+    <div class="stage" id="controlStage"><canvas id="controlMap"></canvas><div class="legend" id="controlLegend"></div><div class="viewswitch" id="viewSwitch"><button data-view="2d" class="on">2D</button><button data-view="3d">3D</button></div></div>
+    <aside class="side">
+      <div class="panel">
+        <h3>플릿 <span id="fleetAge" class="muted"></span></h3>
+        <div class="summary" id="fleetSummary"></div>
+        <div class="actions"><button id="fleetPause" class="warn">전체 정지</button><button id="fleetResume">전체 재개</button></div>
+        <div id="controlMsg" class="msg"></div>
+      </div>
+      <div class="panel grow"><h3>로봇 <input id="robotFind" class="find" placeholder="로봇 찾기 (예: AMR-03)" autocomplete="off"></h3><div id="ctlRobots" class="list"></div>
+        <h3>운반 오더</h3><div id="ctlOrders" class="list"></div>
+        <h3>알람</h3><div id="ctlAlarms" class="list"></div>
+        <h3>스테이션 대기열</h3><div id="ctlStations" class="list"></div></div>
+    </aside>
+  </section>
+
+  <section class="tab" id="tab-worker">
+    <div class="workerbar">
+      <label>작업자 ID <input id="operatorId"></label>
+      <span class="muted">상자가 스테이션에 도착하면(READY) 여기에 뜹니다. 확정을 누르면 스캔 한 번을 보냅니다.</span>
+      <div id="workerMsg" class="msg"></div>
+    </div>
+    <div id="stations" class="stations"></div>
+  </section>
+  <section class="tab" id="tab-scenario">
+    <div class="scenario">
+      <div class="card">
+        <h2>시나리오 실행</h2>
+        <p class="muted small">정해진 시각표대로 주문을 넣고, 도착한 상자를 5초 뒤 확정하고, 고장을 넣고, 끝나면 서버의 지표를 읽어 리포트를 만듭니다. 같은 시나리오와 같은 시드면 언제 돌려도 같은 조건입니다. 브로커와 서버 주소는 연결 설정의 값을 씁니다.</p>
+        <div class="row">
+          <label>시나리오<select id="scnId"></select></label>
+          <label>배속<select id="scnSpeed"><option value="1">1배속 (지표 비교용)</option><option value="2">2배속 (시연용)</option></select></label>
+        </div>
+        <div class="row">
+          <label>운영자 이메일<input id="scnEmail" placeholder="op@team.com" autocomplete="off"></label>
+          <label>비밀번호<input id="scnPassword" type="password" autocomplete="off"></label>
+        </div>
+        <p class="muted small">이메일을 비워 두면 위쪽에 붙여 넣은 JWT를 씁니다. 토큰 만료는 시나리오 길이(10~25분)보다 길어야 합니다.</p>
+        <div class="actions">
+          <button id="scnStart" class="primary">시작</button>
+          <button id="scnDemo" class="ghost">서버 없이 데모로 돌려 보기</button>
+          <button id="scnStop" hidden>중지</button>
+          <span id="scnMsg" class="muted"></span>
+        </div>
+        <div id="scnInfo" class="muted small"></div>
+      </div>
+      <div class="card">
+        <h2>진행 <span id="scnPhase" class="muted"></span></h2>
+        <div class="summary" id="scnProgress"></div>
+        <div id="scnLog" class="logbox tall"></div>
+      </div>
+      <div class="card" id="scnReportCard" hidden>
+        <h2>리포트 <button id="scnDownload" class="tiny">JSON 내려받기</button></h2>
+        <table class="report" id="scnReport"></table>
+        <div id="scnMismatch"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+/*__MQTT__*/
+</script>
+<script>
+window.WAREHOUSE_MAP = /*__MAP__*/;
+window.__VIEW3D__ = /*__VIEW3D__*/;
+window.SCENARIOS = /*__SCENARIOS__*/;
+/*__JS__*/
+</script>
+</body>
+</html>
